@@ -1,0 +1,6 @@
+{
+  "name": "Pito Song",
+  "description": "Plateforme de création de chansons personnalisées par IA, playlist communautaire et téléchargement de titres sur-mesure.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
