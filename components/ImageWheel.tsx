@@ -53,23 +53,35 @@ export function ImageWheel({
   const itemCount = genres.length;
   const angleStep = 360 / itemCount;
 
-  // Responsive radius calculation
-  const [wheelRadius, setWheelRadius] = useState(480);
-  const [cardWidth, setCardWidth] = useState(290);
+  // Responsive radius & dimension calculation
+  const [wheelRadius, setWheelRadius] = useState(460);
+  const [cardWidth, setCardWidth] = useState(280);
+  const [stageHeight, setStageHeight] = useState(500);
 
   useEffect(() => {
     const handleResize = () => {
       if (typeof window === 'undefined') return;
       const width = window.innerWidth;
-      if (width < 640) {
-        setWheelRadius(320);
-        setCardWidth(230);
+      if (width < 380) {
+        setWheelRadius(215);
+        setCardWidth(205);
+        setStageHeight(430);
+      } else if (width < 500) {
+        setWheelRadius(250);
+        setCardWidth(225);
+        setStageHeight(450);
+      } else if (width < 640) {
+        setWheelRadius(290);
+        setCardWidth(240);
+        setStageHeight(470);
       } else if (width < 1024) {
-        setWheelRadius(410);
-        setCardWidth(260);
+        setWheelRadius(380);
+        setCardWidth(265);
+        setStageHeight(500);
       } else {
-        setWheelRadius(480);
-        setCardWidth(290);
+        setWheelRadius(460);
+        setCardWidth(285);
+        setStageHeight(520);
       }
     };
 
@@ -204,47 +216,47 @@ export function ImageWheel({
   return (
     <div className="w-full select-none">
       {/* Top Bar: View Mode Switch & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8 max-w-5xl mx-auto px-4">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8 max-w-5xl mx-auto px-2 sm:px-4">
         {/* Active Focus Pill */}
-        <div className="flex items-center gap-2.5 rounded-full bg-stone-900/90 border border-stone-800 px-4 py-2 text-xs backdrop-blur-md">
-          <span className="relative flex h-2.5 w-2.5">
+        <div className="flex items-center gap-2 rounded-full bg-stone-900/90 border border-stone-800 px-3.5 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs backdrop-blur-md max-w-full overflow-hidden">
+          <span className="relative flex h-2 w-2 shrink-0">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
           </span>
-          <span className="text-stone-400 font-medium">
-            {lang === 'fr' ? 'Sélection en vedette :' : 'Featured universe :'}
+          <span className="text-stone-400 font-medium whitespace-nowrap">
+            {lang === 'fr' ? 'En vedette :' : 'Featured :'}
           </span>
-          <span className="font-bold text-amber-300">
+          <span className="font-bold text-amber-300 truncate">
             {frontGenre?.name} ({frontGenre?.bpm} BPM)
           </span>
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-center">
           {/* Wheel / Grid Toggle */}
-          <div className="flex items-center rounded-xl bg-stone-900 border border-stone-800 p-1">
+          <div className="flex items-center rounded-xl bg-stone-900 border border-stone-800 p-0.5 sm:p-1">
             <button
               onClick={() => setViewMode('wheel')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
                 viewMode === 'wheel'
                   ? 'bg-amber-500 text-stone-950 shadow-md font-bold'
                   : 'text-stone-400 hover:text-white'
               }`}
               title="3D Ring Wheel"
             >
-              <Disc3 className="h-3.5 w-3.5" />
+              <Disc3 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               <span>3D Wheel</span>
             </button>
             <button
               onClick={() => setViewMode('grid')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
                 viewMode === 'grid'
                   ? 'bg-amber-500 text-stone-950 shadow-md font-bold'
                   : 'text-stone-400 hover:text-white'
               }`}
               title="Standard Grid"
             >
-              <LayoutGrid className="h-3.5 w-3.5" />
+              <LayoutGrid className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               <span>{lang === 'fr' ? 'Grille' : 'Grid'}</span>
             </button>
           </div>
@@ -253,14 +265,14 @@ export function ImageWheel({
           {viewMode === 'wheel' && (
             <button
               onClick={() => setIsAutoRotating(!isAutoRotating)}
-              className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
+              className={`flex items-center gap-1 sm:gap-1.5 rounded-xl border px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium transition-all cursor-pointer ${
                 isAutoRotating
                   ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
                   : 'border-stone-800 bg-stone-900/80 text-stone-400 hover:text-white'
               }`}
             >
-              <RotateCw className={`h-3.5 w-3.5 ${isAutoRotating ? 'animate-spin' : ''}`} style={{ animationDuration: '6s' }} />
-              <span className="hidden sm:inline">{isAutoRotating ? (lang === 'fr' ? 'Auto' : 'Auto-Spin') : (lang === 'fr' ? 'Pause' : 'Paused')}</span>
+              <RotateCw className={`h-3 w-3 sm:h-3.5 sm:w-3.5 ${isAutoRotating ? 'animate-spin' : ''}`} style={{ animationDuration: '6s' }} />
+              <span className="hidden xs:inline sm:inline">{isAutoRotating ? (lang === 'fr' ? 'Auto' : 'Auto-Spin') : (lang === 'fr' ? 'Pause' : 'Paused')}</span>
             </button>
           )}
 
@@ -269,17 +281,17 @@ export function ImageWheel({
             <div className="flex items-center gap-1">
               <button
                 onClick={rotateToPrev}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-800 bg-stone-900/80 text-stone-300 hover:bg-stone-800 hover:text-amber-300 transition-all cursor-pointer"
+                className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-stone-800 bg-stone-900/80 text-stone-300 hover:bg-stone-800 hover:text-amber-300 transition-all cursor-pointer"
                 aria-label="Previous style"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
               <button
                 onClick={rotateToNext}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-800 bg-stone-900/80 text-stone-300 hover:bg-stone-800 hover:text-amber-300 transition-all cursor-pointer"
+                className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-stone-800 bg-stone-900/80 text-stone-300 hover:bg-stone-800 hover:text-amber-300 transition-all cursor-pointer"
                 aria-label="Next style"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
             </div>
           )}
@@ -288,9 +300,9 @@ export function ImageWheel({
 
       {/* 3D WHEEL MODE */}
       {viewMode === 'wheel' ? (
-        <div className="relative w-full overflow-hidden py-10">
+        <div className="relative w-full overflow-hidden py-4 sm:py-8">
           {/* Ambient Lighting & Stage Center Glow */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-r from-amber-500/15 via-orange-500/20 to-yellow-500/15 blur-[120px] rounded-full pointer-events-none -z-10" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[600px] h-[250px] sm:h-[350px] bg-gradient-to-r from-amber-500/15 via-orange-500/20 to-yellow-500/15 blur-[90px] sm:blur-[120px] rounded-full pointer-events-none -z-10" />
 
           {/* Interactive Drag Stage */}
           <div
@@ -299,8 +311,9 @@ export function ImageWheel({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className="relative mx-auto flex items-center justify-center h-[520px] cursor-grab active:cursor-grabbing touch-pan-y"
+            className="relative mx-auto flex items-center justify-center cursor-grab active:cursor-grabbing touch-pan-y"
             style={{
+              height: `${stageHeight}px`,
               perspective: '1200px',
               perspectiveOrigin: '50% 50%'
             }}
@@ -345,7 +358,7 @@ export function ImageWheel({
                   >
                     {/* Card Container */}
                     <div
-                      className={`group relative overflow-hidden rounded-3xl border transition-all duration-300 backdrop-blur-xl ${
+                      className={`group relative overflow-hidden rounded-2xl sm:rounded-3xl border transition-all duration-300 backdrop-blur-xl ${
                         isPlaying
                           ? 'border-amber-400 bg-stone-900/95 shadow-2xl shadow-amber-500/30 ring-2 ring-amber-400 scale-[1.03]'
                           : isHovered
@@ -354,7 +367,7 @@ export function ImageWheel({
                       }`}
                     >
                       {/* Image Header with Gradient Overlay */}
-                      <div className="relative h-44 w-full overflow-hidden">
+                      <div className="relative h-36 sm:h-44 w-full overflow-hidden">
                         {genre.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -369,69 +382,69 @@ export function ImageWheel({
                         <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-transparent" />
 
                         {/* BPM & Mood Badge */}
-                        <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                          <span className="rounded-full bg-black/70 backdrop-blur-md px-2.5 py-1 text-[11px] font-mono font-bold text-amber-300 border border-amber-400/30">
+                        <div className="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 flex items-center gap-1.5">
+                          <span className="rounded-full bg-black/70 backdrop-blur-md px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-mono font-bold text-amber-300 border border-amber-400/30">
                             {genre.bpm} BPM
                           </span>
                         </div>
 
                         {/* Top Right Floating Icon */}
-                        <div className="absolute top-3 right-3">
-                          <div className={`flex h-9 w-9 items-center justify-center rounded-xl bg-stone-950/80 backdrop-blur-md border border-stone-700 text-amber-400 shadow-md`}>
-                            <Flame className="h-4 w-4" />
+                        <div className="absolute top-2.5 sm:top-3 right-2.5 sm:right-3">
+                          <div className={`flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-stone-950/80 backdrop-blur-md border border-stone-700 text-amber-400 shadow-md`}>
+                            <Flame className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                           </div>
                         </div>
 
                         {/* Title over image bottom */}
-                        <div className="absolute bottom-3 left-4 right-4">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                        <div className="absolute bottom-2.5 sm:bottom-3 left-3 sm:left-4 right-3 sm:right-4">
+                          <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-400">
                             {genre.moodTag}
                           </span>
-                          <h3 className="text-xl font-black text-white group-hover:text-amber-300 transition-colors drop-shadow-md truncate">
+                          <h3 className="text-base sm:text-xl font-black text-white group-hover:text-amber-300 transition-colors drop-shadow-md truncate">
                             {genre.name}
                           </h3>
                         </div>
                       </div>
 
                       {/* Card Body */}
-                      <div className="p-4 sm:p-5">
-                        <p className="text-xs text-stone-400 line-clamp-2 leading-relaxed h-8">
+                      <div className="p-3 sm:p-5">
+                        <p className="text-[11px] sm:text-xs text-stone-400 line-clamp-2 leading-relaxed h-7 sm:h-8">
                           {genre.description[lang]}
                         </p>
 
                         {/* Instruments Chips */}
-                        <div className="mt-3 flex flex-wrap gap-1.5 h-12 overflow-hidden content-start">
+                        <div className="mt-2 sm:mt-3 flex flex-wrap gap-1 sm:gap-1.5 h-10 sm:h-12 overflow-hidden content-start">
                           {genre.instruments.slice(0, 3).map((inst, i) => (
                             <span
                               key={i}
-                              className="rounded-md bg-stone-900 px-2 py-0.5 text-[10px] font-medium text-stone-400 border border-stone-800"
+                              className="rounded-md bg-stone-900 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-medium text-stone-400 border border-stone-800"
                             >
                               {inst}
                             </span>
                           ))}
                           {genre.instruments.length > 3 && (
-                            <span className="rounded-md bg-stone-900 px-1.5 py-0.5 text-[10px] font-medium text-stone-500 border border-stone-800">
+                            <span className="rounded-md bg-stone-900 px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-stone-500 border border-stone-800">
                               +{genre.instruments.length - 3}
                             </span>
                           )}
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="mt-4 flex items-center justify-between pt-3 border-t border-stone-800/80 gap-2">
+                        <div className="mt-3 sm:mt-4 flex items-center justify-between pt-2.5 sm:pt-3 border-t border-stone-800/80 gap-1.5 sm:gap-2">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               onTogglePlayGenre(genre.id, genre.bpm);
                             }}
-                            className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border transition-all cursor-pointer ${
+                            className={`flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold border transition-all cursor-pointer min-h-[36px] ${
                               isPlaying
                                 ? 'bg-amber-400 text-stone-950 border-amber-400 shadow-md animate-pulse font-bold'
                                 : 'bg-stone-900 text-stone-300 border-stone-700 hover:bg-stone-800 hover:text-white'
                             }`}
                           >
-                            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                            <span>{isPlaying ? (lang === 'fr' ? 'En écoute' : 'Playing') : (lang === 'fr' ? 'Écouter' : 'Listen')}</span>
+                            {isPlaying ? <Pause className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> : <Play className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
+                            <span>{isPlaying ? (lang === 'fr' ? 'Stop' : 'Stop') : (lang === 'fr' ? 'Écouter' : 'Listen')}</span>
                           </button>
 
                           <button
@@ -440,10 +453,10 @@ export function ImageWheel({
                               e.stopPropagation();
                               onSelectGenre(genre.id);
                             }}
-                            className="flex items-center gap-1 text-xs font-bold text-amber-400 hover:text-amber-300 transition-colors cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 px-2.5 py-2 rounded-xl border border-amber-500/30"
+                            className="flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold text-amber-400 hover:text-amber-300 transition-colors cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-amber-500/30 min-h-[36px]"
                           >
                             <span>{lang === 'fr' ? 'Choisir' : 'Select'}</span>
-                            <ArrowRight className="h-3.5 w-3.5" />
+                            <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                           </button>
                         </div>
                       </div>
