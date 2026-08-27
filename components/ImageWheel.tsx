@@ -54,34 +54,34 @@ export function ImageWheel({
   const angleStep = 360 / itemCount;
 
   // Responsive radius & dimension calculation
-  const [wheelRadius, setWheelRadius] = useState(460);
-  const [cardWidth, setCardWidth] = useState(280);
-  const [stageHeight, setStageHeight] = useState(500);
+  const [wheelRadius, setWheelRadius] = useState(380);
+  const [cardWidth, setCardWidth] = useState(260);
+  const [stageHeight, setStageHeight] = useState(440);
 
   useEffect(() => {
     const handleResize = () => {
       if (typeof window === 'undefined') return;
       const width = window.innerWidth;
       if (width < 380) {
-        setWheelRadius(215);
-        setCardWidth(205);
-        setStageHeight(430);
+        setWheelRadius(210);
+        setCardWidth(190);
+        setStageHeight(380);
       } else if (width < 500) {
-        setWheelRadius(250);
-        setCardWidth(225);
-        setStageHeight(450);
+        setWheelRadius(240);
+        setCardWidth(210);
+        setStageHeight(390);
       } else if (width < 640) {
-        setWheelRadius(290);
-        setCardWidth(240);
-        setStageHeight(470);
+        setWheelRadius(270);
+        setCardWidth(230);
+        setStageHeight(400);
       } else if (width < 1024) {
-        setWheelRadius(380);
-        setCardWidth(265);
-        setStageHeight(500);
+        setWheelRadius(330);
+        setCardWidth(250);
+        setStageHeight(420);
       } else {
-        setWheelRadius(460);
-        setCardWidth(285);
-        setStageHeight(520);
+        setWheelRadius(380);
+        setCardWidth(260);
+        setStageHeight(440);
       }
     };
 
@@ -311,19 +311,19 @@ export function ImageWheel({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className="relative mx-auto flex items-center justify-center cursor-grab active:cursor-grabbing touch-pan-y"
+            className="relative mx-auto flex items-center justify-center cursor-grab active:cursor-grabbing touch-pan-y my-2"
             style={{
               height: `${stageHeight}px`,
-              perspective: '1200px',
+              perspective: '1600px',
               perspectiveOrigin: '50% 50%'
             }}
           >
-            {/* Cylindrical 3D Ring */}
+            {/* Cylindrical 3D Ring - Offset by -wheelRadius so front-facing card is at Z = 0 */}
             <div
               className="relative w-0 h-0 will-change-transform"
               style={{
                 transformStyle: 'preserve-3d',
-                transform: `rotateY(${rotation}deg)`
+                transform: `translateZ(-${wheelRadius}px) rotateY(${rotation}deg)`
               }}
             >
               {genres.map((genre, index) => {
@@ -333,11 +333,12 @@ export function ImageWheel({
 
                 // Relative angle to viewer to compute front-facing depth
                 const relativeAngle = ((itemAngle + rotation) % 360 + 360) % 360;
-                const isFrontFacing = relativeAngle < 90 || relativeAngle > 270;
-                const depthScale = isFrontFacing
-                  ? Math.cos((relativeAngle * Math.PI) / 180)
-                  : 0.15;
-                const opacity = Math.max(0.25, (depthScale + 1) / 2);
+                const cosAngle = Math.cos((relativeAngle * Math.PI) / 180);
+                const isFrontFacing = cosAngle > 0.02;
+                
+                // Hide cards in the back hemisphere completely (no reversed mirrored text)
+                const opacity = isFrontFacing ? Math.max(0.15, Math.pow(cosAngle, 0.75)) : 0;
+                const pointerEvents = (isFrontFacing && cosAngle > 0.3) ? 'auto' : 'none';
 
                 return (
                   <div
@@ -347,103 +348,106 @@ export function ImageWheel({
                     onTouchStart={() => setHoveredIndex(index)}
                     onTouchEnd={() => setHoveredIndex(null)}
                     onTouchCancel={() => setHoveredIndex(null)}
-                    className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 will-change-transform transition-all"
+                    className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 will-change-transform transition-opacity duration-200"
                     style={{
                       width: `${cardWidth}px`,
                       transformStyle: 'preserve-3d',
                       transform: `rotateY(${itemAngle}deg) translateZ(${wheelRadius}px)`,
                       opacity: opacity,
-                      zIndex: Math.round(depthScale * 100)
+                      pointerEvents: pointerEvents as 'auto' | 'none',
+                      visibility: isFrontFacing ? 'visible' : 'hidden',
+                      backfaceVisibility: 'hidden',
+                      zIndex: Math.round(cosAngle * 100)
                     }}
                   >
                     {/* Card Container */}
                     <div
                       className={`group relative overflow-hidden rounded-2xl sm:rounded-3xl border transition-all duration-300 backdrop-blur-xl ${
                         isPlaying
-                          ? 'border-amber-400 bg-stone-900/95 shadow-2xl shadow-amber-500/30 ring-2 ring-amber-400 scale-[1.03]'
+                          ? 'border-amber-400 bg-stone-900 shadow-2xl shadow-amber-500/30 ring-2 ring-amber-400 scale-[1.02]'
                           : isHovered
-                          ? 'border-amber-500/60 bg-stone-900/90 shadow-xl shadow-stone-950/80 scale-[1.02]'
-                          : 'border-stone-800/90 bg-stone-950/85 shadow-lg shadow-black/60'
+                          ? 'border-amber-500/60 bg-stone-900 shadow-xl shadow-stone-950/80 scale-[1.01]'
+                          : 'border-stone-800/90 bg-stone-950 shadow-lg shadow-black/80'
                       }`}
                     >
                       {/* Image Header with Gradient Overlay */}
-                      <div className="relative h-36 sm:h-44 w-full overflow-hidden">
+                      <div className="relative h-28 sm:h-34 w-full overflow-hidden">
                         {genre.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={genre.imageUrl}
                             alt={genre.name}
-                            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                             loading="lazy"
                           />
                         ) : (
                           <div className={`h-full w-full bg-gradient-to-tr ${genre.accentGradient}`} />
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/50 to-transparent" />
 
                         {/* BPM & Mood Badge */}
-                        <div className="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 flex items-center gap-1.5">
-                          <span className="rounded-full bg-black/70 backdrop-blur-md px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-mono font-bold text-amber-300 border border-amber-400/30">
+                        <div className="absolute top-2 sm:top-2.5 left-2 sm:left-2.5 flex items-center gap-1.5">
+                          <span className="rounded-full bg-black/80 backdrop-blur-md px-2 py-0.5 text-[10px] font-mono font-bold text-amber-300 border border-amber-400/30">
                             {genre.bpm} BPM
                           </span>
                         </div>
 
                         {/* Top Right Floating Icon */}
-                        <div className="absolute top-2.5 sm:top-3 right-2.5 sm:right-3">
-                          <div className={`flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-stone-950/80 backdrop-blur-md border border-stone-700 text-amber-400 shadow-md`}>
-                            <Flame className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        <div className="absolute top-2 sm:top-2.5 right-2 sm:right-2.5">
+                          <div className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-lg bg-stone-950/90 backdrop-blur-md border border-stone-700 text-amber-400 shadow-md">
+                            <Flame className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                           </div>
                         </div>
 
                         {/* Title over image bottom */}
-                        <div className="absolute bottom-2.5 sm:bottom-3 left-3 sm:left-4 right-3 sm:right-4">
-                          <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                        <div className="absolute bottom-2 left-2.5 sm:left-3 right-2.5 sm:right-3">
+                          <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-400 block truncate">
                             {genre.moodTag}
                           </span>
-                          <h3 className="text-base sm:text-xl font-black text-white group-hover:text-amber-300 transition-colors drop-shadow-md truncate">
+                          <h3 className="text-sm sm:text-base font-black text-white group-hover:text-amber-300 transition-colors drop-shadow-md truncate">
                             {genre.name}
                           </h3>
                         </div>
                       </div>
 
                       {/* Card Body */}
-                      <div className="p-3 sm:p-5">
-                        <p className="text-[11px] sm:text-xs text-stone-400 line-clamp-2 leading-relaxed h-7 sm:h-8">
+                      <div className="p-2.5 sm:p-3.5">
+                        <p className="text-[11px] text-stone-400 line-clamp-2 leading-relaxed h-7">
                           {genre.description[lang]}
                         </p>
 
                         {/* Instruments Chips */}
-                        <div className="mt-2 sm:mt-3 flex flex-wrap gap-1 sm:gap-1.5 h-10 sm:h-12 overflow-hidden content-start">
+                        <div className="mt-2 flex flex-wrap gap-1 h-6 sm:h-7 overflow-hidden content-start">
                           {genre.instruments.slice(0, 3).map((inst, i) => (
                             <span
                               key={i}
-                              className="rounded-md bg-stone-900 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-medium text-stone-400 border border-stone-800"
+                              className="rounded-md bg-stone-900 px-1.5 py-0.5 text-[9px] font-medium text-stone-400 border border-stone-800"
                             >
                               {inst}
                             </span>
                           ))}
                           {genre.instruments.length > 3 && (
-                            <span className="rounded-md bg-stone-900 px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px] font-medium text-stone-500 border border-stone-800">
+                            <span className="rounded-md bg-stone-900 px-1 py-0.5 text-[9px] font-medium text-stone-500 border border-stone-800">
                               +{genre.instruments.length - 3}
                             </span>
                           )}
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="mt-3 sm:mt-4 flex items-center justify-between pt-2.5 sm:pt-3 border-t border-stone-800/80 gap-1.5 sm:gap-2">
+                        <div className="mt-2.5 flex items-center justify-between pt-2 border-t border-stone-800/80 gap-1.5">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               onTogglePlayGenre(genre.id, genre.bpm);
                             }}
-                            className={`flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold border transition-all cursor-pointer min-h-[36px] ${
+                            className={`flex items-center justify-center gap-1 rounded-xl px-2 sm:px-2.5 py-1.5 text-[11px] font-semibold border transition-all cursor-pointer min-h-[32px] ${
                               isPlaying
                                 ? 'bg-amber-400 text-stone-950 border-amber-400 shadow-md animate-pulse font-bold'
                                 : 'bg-stone-900 text-stone-300 border-stone-700 hover:bg-stone-800 hover:text-white'
                             }`}
                           >
-                            {isPlaying ? <Pause className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> : <Play className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
+                            {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                             <span>{isPlaying ? (lang === 'fr' ? 'Stop' : 'Stop') : (lang === 'fr' ? 'Écouter' : 'Listen')}</span>
                           </button>
 
@@ -453,10 +457,10 @@ export function ImageWheel({
                               e.stopPropagation();
                               onSelectGenre(genre.id);
                             }}
-                            className="flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold text-amber-400 hover:text-amber-300 transition-colors cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-amber-500/30 min-h-[36px]"
+                            className="flex items-center justify-center gap-1 text-[11px] font-bold text-amber-400 hover:text-amber-300 transition-colors cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 px-2 sm:px-2.5 py-1.5 rounded-xl border border-amber-500/30 min-h-[32px]"
                           >
                             <span>{lang === 'fr' ? 'Choisir' : 'Select'}</span>
-                            <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                            <ArrowRight className="h-3 w-3" />
                           </button>
                         </div>
                       </div>
