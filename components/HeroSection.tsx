@@ -176,36 +176,6 @@ export function HeroSection({
                     })}
                   </motion.span>
                 </AnimatePresence>
-
-                {/* Animated rope wave curve under the text */}
-                <AnimatePresence mode="wait">
-                  <motion.svg
-                    key={`rope-${currentTextIndex}`}
-                    className="absolute -bottom-1.5 left-0 w-full h-4 text-amber-400/80 pointer-events-none"
-                    viewBox="0 0 250 16"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    preserveAspectRatio="none"
-                    initial={{ opacity: 0, scaleX: 0.2, y: -8 }}
-                    animate={{ 
-                      opacity: [0, 1, 1],
-                      scaleX: [0.2, 1.05, 1],
-                      y: [-8, 4, -2, 0]
-                    }}
-                    exit={{ opacity: 0, scaleX: 0.8, y: 6 }}
-                    transition={{ duration: 0.7, ease: [0.34, 1.3, 0.64, 1] }}
-                  >
-                    <motion.path
-                      d="M 4 8 Q 65 1, 125 9 T 246 8"
-                      stroke="currentColor"
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                      initial={{ pathLength: 0, strokeDashoffset: 50 }}
-                      animate={{ pathLength: 1, strokeDashoffset: 0 }}
-                      transition={{ duration: 0.6, ease: "easeOut" }}
-                    />
-                  </motion.svg>
-                </AnimatePresence>
               </span>
               <br className="hidden sm:inline" />
               <span className="text-stone-100"> {t.titleRest}</span>

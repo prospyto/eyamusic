@@ -83,28 +83,23 @@ export function ImageWheel({
     currentRotationRef.current = rotation;
   }, [rotation]);
 
-  // Acceleration on window scroll (as described in the ImageWheel spec)
+  // Acceleration on window scroll (boosts forward rotation in the same direction)
   useEffect(() => {
     let lastScrollY = window.scrollY;
     let scrollTimeout: NodeJS.Timeout;
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      const deltaY = currentScrollY - lastScrollY;
+      const deltaY = Math.abs(currentScrollY - lastScrollY);
       lastScrollY = currentScrollY;
 
-      // Accelerate wheel rotation according to scroll delta
-      const scrollBoost = deltaY * 0.08;
-      velocityRef.current += scrollBoost;
-
-      // Limit max scroll burst velocity
-      if (Math.abs(velocityRef.current) > 4) {
-        velocityRef.current = Math.sign(velocityRef.current) * 4;
-      }
+      // Accelerate wheel rotation gently in the forward direction on scroll
+      const scrollBoost = deltaY * 0.04;
+      velocityRef.current = Math.min(velocityRef.current + scrollBoost, 2.5);
 
       clearTimeout(scrollTimeout);
       scrollTimeout = setTimeout(() => {
-        // smoothly settles back to idle
+        // settles back
       }, 150);
     };
 
@@ -115,7 +110,7 @@ export function ImageWheel({
     };
   }, []);
 
-  // Main physics loop (Inertia + Continuous Auto-rotation on its own)
+  // Main physics loop (Inertia + Calm Unidirectional Auto-rotation)
   useEffect(() => {
     let lastTick = performance.now();
 
@@ -125,16 +120,16 @@ export function ImageWheel({
       lastTick = now;
 
       if (!isDragging) {
-        // Apply inertia dampening for scroll or fling drags
-        velocityRef.current *= 0.94;
+        // Apply inertia dampening for manual drags
+        velocityRef.current *= 0.92;
         if (Math.abs(velocityRef.current) < 0.01) {
           velocityRef.current = 0;
         }
 
-        // Base self-rotation speed: ~22 degrees per second
-        // STOP completely (0 deg/s) when touching or hovering any card or when playing
+        // Calm, elegant single-direction rotation (5.5 deg/sec)
+        // Stops completely (0 deg/s) when hovering, touching, or when a track is playing
         const isInteractingWithCard = hoveredIndex !== null || playingGenre !== null;
-        const autoSpeed = (isAutoRotating && !isInteractingWithCard) ? 22 : 0;
+        const autoSpeed = (isAutoRotating && !isInteractingWithCard) ? 5.5 : 0;
 
         const frameAutoDelta = autoSpeed * deltaSec;
         const totalDelta = (velocityRef.current * deltaSec * 60) + frameAutoDelta;
